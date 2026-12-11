@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#23233a">
+<title>J.STAR GYM 트레이닝</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f3f0ea;--navy:#23233a;--indigo:#3f4196;--lav:#7c7fc4;--orange:#d9480f;--chip:#ecebf4;--text:#1d1d2b;--muted:#66667a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;word-break:keep-all;background:var(--bg);color:var(--text);font-family:"Pretendard","Noto Sans KR",-apple-system,"Apple SD Gothic Neo",sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:14px 18px calc(14px);padding-top:calc(14px + env(safe-area-inset-top));display:flex;align-items:center;gap:12px}
+header button{background:none;border:0;color:#fff;font-size:22px;padding:0 6px 0 0;cursor:pointer}
+header .brand{font-size:13px;opacity:.75;letter-spacing:.5px}
+header h1{font-size:18px;margin:2px 0 0}
+main{padding:16px 16px 40px;max-width:720px;margin:0 auto}
+.card{display:block;width:100%;text-align:left;border:0;background:#fff;border-radius:16px;padding:18px;margin-bottom:12px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card .code{display:inline-block;background:var(--indigo);color:#fff;font-size:11px;font-weight:700;letter-spacing:1px;padding:4px 8px;border-radius:6px}
+.card h2{font-size:19px;margin:10px 0 4px}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.bar{height:6px;background:var(--chip);border-radius:3px;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--orange);width:0}
+.step{background:#fff;border-radius:16px;padding:18px;margin-bottom:14px;border-top:5px solid var(--lav)}
+.step.dark{background:var(--navy);color:#fff;border-top-color:var(--orange)}
+.step .label{font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--indigo)}
+.step.dark .label{color:#ff8a4c}
+.step h3{font-size:19px;margin:6px 0 4px}
+.step .desc{font-size:14px;color:var(--muted);margin:0 0 12px}
+.step.dark .desc{color:#c9c9d8}
+.group{font-size:12px;font-weight:700;color:var(--indigo);margin:12px 0 6px}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:#fff;padding:3px 10px;border-radius:6px;margin:12px 0 6px}
+.list{display:flex;flex-wrap:wrap;gap:8px}
+.ex{border:0;background:var(--chip);color:var(--text);font-size:15px;font-weight:500;padding:10px 14px;border-radius:8px;cursor:pointer;text-align:left;font-family:inherit;position:relative}
+.step.dark .ex{background:#353552;color:#fff}
+.ex.dot{background:#fff4ee;outline:2px solid var(--orange)}
+.ex.dot::before{content:"● ";color:var(--orange);font-size:11px}
+.ex.star,.step.dark .ex.star{background:var(--orange);color:#fff;font-weight:700;width:100%;outline:2px solid #f29466;outline-offset:2px;padding:12px 14px}
+.ex.star::before{content:"★ 체질개선";display:block;width:max-content;background:#fff;color:#a8350a;font-size:11px;padding:2px 7px;border-radius:5px;margin-bottom:6px}
+.ex small{font-size:11px;font-weight:700;opacity:.8;margin-left:3px}
+.ex.done{opacity:.45;text-decoration:line-through}
+.ex.done::after{content:"✓";position:absolute;right:8px;top:6px;font-size:14px;text-decoration:none}
+.tip{background:#ecebf4;border-radius:10px;padding:12px;margin-top:14px;font-size:13px;line-height:1.5}
+.tip b{color:var(--indigo);margin-right:6px}
+.legend{font-size:13px;color:var(--muted);line-height:1.8;margin:8px 2px 14px}
+.legend em{font-style:normal;font-weight:700;color:var(--orange)}
+.legend strong{color:var(--indigo)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin:0 2px 12px;font-size:14px;color:var(--muted)}
+.toolbar button{border:1px solid #cfcde0;background:#fff;border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:inherit}
+footer{text-align:center;font-size:12px;color:var(--muted);line-height:1.7;padding:10px 16px 30px}
+footer b{color:var(--indigo)}
+</style>
+</head>
+<body>
+<header>
+  <button id="back" aria-label="뒤로" hidden>‹</button>
+  <div><div class="brand">J.STAR GYM 트레이닝 시스템</div><h1 id="title">프로그램</h1></div>
+</header>
+<main id="app"></main>
+<footer>모든 운동은 <b>FITTE-VP 원칙</b>에 따라 담당 트레이너가 개인별로 설계합니다<br>빈도 · 강도 · 시간 · 종류 · 즐거움 · 운동량 · 점진성<br>© J.STAR GYM 트레이닝 시스템 · 무단 복제·배포 금지</footer>
+<script>
+// ── 운동 데이터 (포스터 내용) ── s:★체질개선  d:●주황테두리  t:IO/EO 표기
+const S = n => ({n, s:1}), D = n => ({n, d:1});
+const PROGRAMS = [
+ {id:"ub01", code:"UPPER BODY 01", title:"중부 승모근 기반 상체 운동", sub:"수평 외전 · 내전", steps:[
+  {label:"STEP 1 · 안정", title:"견갑 안정근", desc:"날개뼈의 안정과 바른 주행으로 상체 운동의 기초를 만듭니다", groups:[
+    {tag:"능형근", color:"#6366b5", items:["밴드 스캐퓰러 리트랙션"]},
+    {tag:"전거근", color:"#d9480f", items:["푸쉬업 플러스"]},
+    {tag:"중부 승모근", color:"#23233a", items:["T-raise","리버스 펙덱 플라이"]}],
+   tip:"<b>TIP</b>전거근 + 중부 승모근 — 상방회전 시 견봉쇄골관절(AC joint) 외회전 5°<br><span style='color:#66667a'>ST관절(견흉관절) = 날개뼈와 갈비뼈 사이</span>"},
+  {dark:1, label:"STEP 2 · 당기기", title:"중부 승모근 + 대원근 · 상부 광배근", desc:"흉추 신전과 날개뼈의 바른 주행으로 등 상부의 힘을 키웁니다",
+   items:["시티드 케이블 로우","시티드 케이블 하이 로우","인클라인 덤벨 로우","T-bar 로우",S("펜들레이 로우"),S("바벨 로우")]},
+  {dark:1, label:"STEP 3 · 밀기", title:"중부 승모근 + 흉근", desc:"흉추 신전과 날개뼈의 바른 주행으로 가슴의 힘을 키웁니다",
+   items:["덤벨 플라이","펙덱 플라이","푸쉬업","체스트프레스 머신","덤벨 벤치프레스 (얼터네이팅)",S("딥스"),S("벤치프레스")]}]},
+ {id:"ub02", code:"UPPER BODY 02", title:"하부 승모근 기반 상체 운동", sub:"상방회전 · 하방회전", steps:[
+  {label:"STEP 1 · 안정", title:"견갑 안정근", desc:"날개뼈의 안정과 바른 주행으로 상체 운동의 기초를 만듭니다", groups:[
+    {tag:"능형근", color:"#6366b5", items:["액티브 행"]},
+    {tag:"전거근", color:"#d9480f", items:["월 슬라이드"]},
+    {tag:"하부 승모근", color:"#23233a", items:["Y-raise","슈퍼맨 로우","비하인드 랫풀다운"]}],
+   tip:"<b>TIP</b>전거근 + 하부 승모근 — 상방회전 시 견봉쇄골관절(AC joint) 후방경사 20°<br><span style='color:#66667a'>ST관절(견흉관절) = 날개뼈와 갈비뼈 사이</span>"},
+  {dark:1, label:"STEP 2 · 당기기", title:"하부 승모근 + 광배근", desc:"흉추 신전과 날개뼈의 바른 주행으로 아랫등의 힘을 키웁니다",
+   items:["암 풀다운","덤벨 풀오버","버드독 케틀벨 로우","원암 덤벨 로우","롱풀 머신","랫풀다운",S("풀업")]},
+  {dark:1, label:"STEP 3 · 밀기", title:"하부 승모근 + 삼각근", desc:"흉추 신전과 날개뼈의 바른 주행으로 어깨의 힘을 키웁니다",
+   items:["페이스풀","사이드 레이즈","인치웜","핸드스탠드","숄더프레스 머신","덤벨 숄더프레스 (얼터네이팅)",S("OHP (오버헤드 프레스)")]}]},
+ {id:"lb01", code:"LOWER BODY 01", title:"고관절 굴곡근 위주 하체 운동", sub:"무릎 안쪽(거위발건) 강화 포함", legend:"<em>●</em> 주황 테두리 — 무릎 안쪽(거위발건) 강화", steps:[
+  {label:"STEP 1 · 안정", title:"코어 + 고관절 안정화", desc:"몸통과 골반을 먼저 단단하게 잡아줍니다",
+   items:["장요근 운동 (니업)","힙 로테이션",D("힙 에어플레인"),"이너타이",D("코펜하겐 플랭크")]},
+  {label:"STEP 2 · 근력", title:"하퇴 근력 · 발목 가동성 개선", desc:"종아리와 정강이, 발목을 받쳐주는 힘을 기릅니다",
+   items:["가자미근 + 종아리근 (Plantar)","전경골근 (Dorsi)"]},
+  {label:"STEP 3 · 근력", title:"대퇴 근력 · 슬관절 안정화", desc:"허벅지 힘을 기르고, 무릎 안쪽(거위발건)을 튼튼하게 합니다",
+   items:[D("덤벨 레그 컬"),"노르딕 컬","레그 익스텐션","레그 프레스"]},
+  {dark:1, label:"STEP 4 · 복합", title:"복합 다관절 운동", desc:"앞에서 다진 힘을 스쿼트 하나로 연결합니다",
+   items:["코삭 스쿼트","덤벨 고블릿 스쿼트",S("불가리안 스플릿 스쿼트"),"워킹 런지",S("바벨 스쿼트")]}]},
+ {id:"lb02", code:"LOWER BODY 02", title:"고관절 신전근 위주 하체 운동", sub:"코어부터 데드리프트까지", legend:"<strong>IO · EO</strong> — 회전으로 내복사근 · 외복사근 강조", steps:[
+  {label:"STEP 1 · 안정", title:"코어", desc:"배 속 깊은 근육부터 깨워 허리를 지켜줍니다", groups:[
+    {group:"TrA", items:["데드버그","버드독","힐 슬라이드"]},
+    {group:"Ab · 회전 포함", items:[{n:"레그 레이즈",t:"IO"},{n:"크런치",t:"EO"},"플랭크 트위스트",{n:"행잉 레그 레이즈",t:"IO",s:1},{n:"AB 슬라이드",t:"EO",s:1}]}]},
+  {label:"STEP 2 · 연결", title:"족저근 + 후면사슬 연결", desc:"발바닥부터 엉덩이·허벅지 뒤까지 하나로 연결합니다",
+   items:["BESS 균형평가","케틀벨 바텀업 텐덤 걷기","굿모닝","밸런스 싱글 데드리프트"]},
+  {label:"STEP 3 · 근력", title:"중둔근", desc:"골반 옆 근육으로 골반과 무릎 정렬을 잡아줍니다", items:["아웃타이","크램쉘"]},
+  {label:"STEP 4 · 근력", title:"대둔근", desc:"엉덩이 큰 근육의 힘을 기릅니다", items:["브릿지","백 익스텐션",S("힙 쓰러스트")]},
+  {dark:1, label:"STEP 5 · 복합", title:"복합 다관절 운동", desc:"앞에서 다진 힘을 데드리프트로 완성합니다",
+   items:[S("덤벨 스티프 데드리프트"),S("바벨 컨벤셔널 데드리프트")]}]}
+];
+
+// ── 오늘 체크 기록 (기기에 저장) ──
+const today = new Date().toLocaleDateString("sv");
+const KEY = "jstar-done-" + today;
+let done = {};
+try { done = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch(e) {} };
+
+const app = document.getElementById("app"), titleEl = document.getElementById("title"), backBtn = document.getElementById("back");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = it => typeof it === "string" ? {n:it} : it;
+const allItems = p => p.steps.flatMap((st,si) => (st.items || st.groups.flatMap(g=>g.items)).map(it => p.id+"|"+si+"|"+norm(it).n));
+const progress = p => { const a = allItems(p); return [a.filter(k=>done[k]).length, a.length]; };
+
+function exBtn(p, si, it){
+  it = norm(it); const k = p.id+"|"+si+"|"+it.n;
+  const cls = ["ex", it.s?"star":"", it.d?"dot":"", done[k]?"done":""].join(" ");
+  return `<button class="${cls}" data-k="${esc(k)}">${esc(it.n)}${it.t?`<small>${it.t}</small>`:""}</button>`;
+}
+
+function renderHome(){
+  titleEl.textContent = "프로그램"; backBtn.hidden = true;
+  app.innerHTML = `<div class="legend">운동을 누르면 오늘 한 운동으로 체크돼요.<br><em>★ 체질개선</em> 근육량 · 기초대사량 UP</div>` +
+    PROGRAMS.map(p => { const [d,t] = progress(p);
+      return `<button class="card" data-p="${p.id}"><span class="code">${p.code}</span><h2>${p.title}</h2><p>${p.sub} · ${p.steps.length}단계 · 오늘 ${d}/${t}</p><div class="bar"><i style="width:${t?d/t*100:0}%"></i></div></button>`;
+    }).join("");
+}
+
+function renderProgram(id){
+  const p = PROGRAMS.find(x=>x.id===id); if(!p) return renderHome();
+  titleEl.textContent = p.title; backBtn.hidden = false;
+  const [d,t] = progress(p);
+  let h = `<div class="toolbar"><span>오늘 ${d} / ${t} 완료</span><button id="reset">초기화</button></div>`;
+  h += `<div class="legend"><em>★ 체질개선</em> 근육량 · 기초대사량 UP${p.legend?"<br>"+p.legend:""}</div>`;
+  p.steps.forEach((st,si) => {
+    h += `<section class="step ${st.dark?"dark":""}"><div class="label">${st.label}</div><h3>${st.title}</h3><p class="desc">${st.desc}</p>`;
+    if (st.groups) st.groups.forEach(g => {
+      h += g.tag ? `<div class="tag" style="background:${g.color}">${g.tag}</div>` : `<div class="group">${g.group}</div>`;
+      h += `<div class="list">${g.items.map(it=>exBtn(p,si,it)).join("")}</div>`;
+    }); else h += `<div class="list">${st.items.map(it=>exBtn(p,si,it)).join("")}</div>`;
+    if (st.tip) h += `<div class="tip">${st.tip}</div>`;
+    h += `</section>`;
+  });
+  app.innerHTML = h;
+  document.getElementById("reset").onclick = () => { allItems(p).forEach(k=>delete done[k]); save(); renderProgram(id); };
+}
+
+function route(){ const id = location.hash.slice(1); id ? renderProgram(id) : renderHome(); window.scrollTo(0,0); }
+app.addEventListener("click", e => {
+  const c = e.target.closest(".card"); if (c) { location.hash = c.dataset.p; return; }
+  const b = e.target.closest(".ex"); if (b) { const k = b.dataset.k; done[k] ? delete done[k] : done[k]=1; save(); b.classList.toggle("done");
+    const p = PROGRAMS.find(x=>x.id===k.split("|")[0]); const [d,t]=progress(p); const s=document.querySelector(".toolbar span"); if(s) s.textContent=`오늘 ${d} / ${t} 완료`; }
+});
+backBtn.onclick = () => { location.hash = ""; };
+window.addEventListener("hashchange", route);
+route();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
